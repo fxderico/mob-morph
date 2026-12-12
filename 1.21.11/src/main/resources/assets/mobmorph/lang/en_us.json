@@ -1,7 +1,7 @@
 {
   "mobmorph.progress": "Morphing into %s: %s/%s",
   "mobmorph.boss_denied": "Only operators can morph into %s.",
-  "mobmorph.morphed": "You morphed into: %s - /morphhelp for controls",
+  "mobmorph.morphed": "You morphed into: %s: /morphhelp for controls",
   "mobmorph.unmorphed": "You are yourself again.",
   "mobmorph.unmorph_progress": "Turning back: %s/%s",
   "mobmorph.not_living": "That isn't a mob you can morph into.",
