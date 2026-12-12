@@ -61,3 +61,13 @@ jar {
 
 }
 
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "mobmorph-gametest"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
