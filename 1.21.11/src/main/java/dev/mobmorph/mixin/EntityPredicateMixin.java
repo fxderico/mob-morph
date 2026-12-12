@@ -1,0 +1,25 @@
+package dev.mobmorph.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import dev.mobmorph.Morphs;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+/** Smite, Bane of Arthropods, Impaling etc. treat a morphed player as the mob they look like. */
+@Mixin(EntityPredicate.class)
+public abstract class EntityPredicateMixin {
+	@ModifyExpressionValue(method = "matches(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/entity/Entity;)Z",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getType()Lnet/minecraft/world/entity/EntityType;"))
+	private EntityType<?> mobmorph$type(EntityType<?> original, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Entity entity) {
+		if (entity instanceof Player p) {
+			LivingEntity s = Morphs.shadow(p);
+			if (s != null) return s.getType();
+		}
+		return original;
+	}
+}

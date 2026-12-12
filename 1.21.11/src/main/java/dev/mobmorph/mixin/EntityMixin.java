@@ -1,0 +1,60 @@
+package dev.mobmorph.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import dev.mobmorph.Morphs;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(Entity.class)
+public abstract class EntityMixin {
+	private LivingEntity mobmorph$shadow() {
+		return (Object) this instanceof Player p ? Morphs.shadow(p) : null;
+	}
+
+	@Inject(method = "fireImmune", at = @At("HEAD"), cancellable = true)
+	private void mobmorph$fire(CallbackInfoReturnable<Boolean> cir) {
+		LivingEntity s = mobmorph$shadow();
+		if (s != null) cir.setReturnValue(s.fireImmune());
+	}
+
+	@Inject(method = "canFreeze", at = @At("HEAD"), cancellable = true)
+	private void mobmorph$freeze(CallbackInfoReturnable<Boolean> cir) {
+		LivingEntity s = mobmorph$shadow();
+		if (s != null) cir.setReturnValue(s.canFreeze());
+	}
+
+	@Inject(method = "getMaxAirSupply", at = @At("HEAD"), cancellable = true)
+	private void mobmorph$air(CallbackInfoReturnable<Integer> cir) {
+		LivingEntity s = mobmorph$shadow();
+		if (s != null) cir.setReturnValue(s.getMaxAirSupply());
+	}
+
+	@Inject(method = "isPushedByFluid", at = @At("HEAD"), cancellable = true)
+	private void mobmorph$fluidPush(CallbackInfoReturnable<Boolean> cir) {
+		LivingEntity s = mobmorph$shadow();
+		if (s != null && !s.isPushedByFluid()) cir.setReturnValue(false);
+	}
+
+	@Inject(method = "makeStuckInBlock", at = @At("HEAD"), cancellable = true)
+	private void mobmorph$cobweb(BlockState state, Vec3 speed, CallbackInfo ci) {
+		if (mobmorph$shadow() instanceof Spider && state.is(Blocks.COBWEB)) ci.cancel();
+	}
+
+	@ModifyExpressionValue(method = {"isInvulnerableToBase", "deflection", "dismountsUnderwater"},
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getType()Lnet/minecraft/world/entity/EntityType;"))
+	private EntityType<?> mobmorph$type(EntityType<?> original) {
+		LivingEntity s = mobmorph$shadow();
+		return s != null ? s.getType() : original;
+	}
+}
