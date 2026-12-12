@@ -6,8 +6,6 @@ a fabric mod that lets you become any mob in minecraft. not "wear a mob skin". a
 
 this is the headless test from below, recorded straight off a virtual screen on 26.4. nobody is playing. the robot right clicks a cow 5 times, becomes a cow, taps sneak 10 times, turns back, becomes an enderman and steals a dirt block, becomes a skeleton and fires the bow that never breaks, becomes a zombie that other zombies ignore, then becomes the wither and starts firing skulls. 39 seconds of pure character development.
 
-<video src="https://github.com/fxderico/mob-morph/raw/main/media/headless-test.mp4" controls autoplay loop muted playsinline width="100%"></video>
-
 ![mob morph headless test](media/headless-test.gif)
 
 ## download
