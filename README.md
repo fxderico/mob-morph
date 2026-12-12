@@ -2,6 +2,10 @@
 
 a fabric mod that lets you become any mob in minecraft. not "wear a mob skin". actually become it. the hitbox, the health, the speed, the weaknesses, the attacks, the whole personality. identity crisis included at no extra cost.
 
+## download
+
+grab the jars from the [releases page](https://github.com/fxderico/mob-morph/releases/latest). pick the one with your minecraft version in the name, drop it in your `mods` folder next to fabric api, done. if you pick the wrong one the game will tell you, loudly.
+
 ## versions
 
 | minecraft | status |
@@ -99,6 +103,10 @@ finally, a social life.
 - lightning turns pigs into zombified piglins, villagers into witches, and swaps mooshroom colors
 - other players can ride morphed horses, pigs, camels, striders, llamas and happy ghasts (sneak to get off)
 - you sound like the mob. hurt sounds, death sounds, footsteps, ambient noises, all of it
+
+## releasing
+
+push a tag like `v1.0.1` and github actions builds all five jars and makes the release for you. robots doing the boring part, as god intended.
 
 ## building it yourself
 
