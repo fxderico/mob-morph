@@ -40,13 +40,13 @@ public class MorphClientTest implements FabricClientGameTest {
 			ctx.getInput().pressKey(o -> o.keyTogglePerspective);
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("morph-cow-third-person");
-			// Real unmorph: 10 jump taps.
+			// Real unmorph: 10 sneak taps.
 			for (int i = 0; i < 10; i++) {
-				tapJump(ctx);
+				tapSneak(ctx);
 				ctx.waitTicks(10);
 			}
 			ctx.waitTicks(10);
-			check(ctx, sp, null, "after 10 jump taps");
+			check(ctx, sp, null, "after 10 sneak taps");
 			ctx.takeScreenshot("unmorphed");
 			sp.getServer().runCommand("kill @e[type=cow]");
 			sp.getServer().runCommand("kill @e[type=item]");
@@ -196,10 +196,10 @@ public class MorphClientTest implements FabricClientGameTest {
 		check(ctx, sp, null, "after /unmorph");
 	}
 
-	static void tapJump(ClientGameTestContext ctx) {
-		ctx.getInput().holdKey(o -> o.keyJump);
+	static void tapSneak(ClientGameTestContext ctx) {
+		ctx.getInput().holdKey(o -> o.keyShift);
 		ctx.waitTicks(2);
-		ctx.getInput().releaseKey(o -> o.keyJump);
+		ctx.getInput().releaseKey(o -> o.keyShift);
 	}
 
 	private static void check(ClientGameTestContext ctx, TestSingleplayerContext sp, EntityType<?> expected, String when) {

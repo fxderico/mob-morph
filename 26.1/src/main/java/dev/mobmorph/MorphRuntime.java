@@ -12,9 +12,9 @@ public final class MorphRuntime {
 	/** Right-click timestamps per target entity, for the 5-clicks-in-5-seconds trigger. */
 	public UUID clickTarget;
 	public final LongArrayList clickTimes = new LongArrayList();
-	/** Jump-press timestamps for the 10-taps-in-10-seconds unmorph. */
-	public final LongArrayList jumpTimes = new LongArrayList();
-	public boolean lastJumpInput;
+	/** Sneak-press timestamps for the 10-taps-in-12-seconds unmorph. */
+	public final LongArrayList sneakTimes = new LongArrayList();
+	public boolean lastSneakInput;
 
 	private final Map<String, Long> cooldowns = new HashMap<>();
 	/** Free-form integer state for abilities (timers, charge counters...). Cleared on morph change. */
@@ -68,6 +68,6 @@ public final class MorphRuntime {
 		cooldowns.clear();
 		ints.clear();
 		scheduled.clear();
-		jumpTimes.clear();
+		sneakTimes.clear();
 	}
 }

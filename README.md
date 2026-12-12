@@ -24,7 +24,9 @@ mobs that open a menu or let you ride them (villagers, horses, camels, saddled p
 
 ## how to stop
 
-tap **jump 10 times within 10 seconds**. yes, really. if you're a chicken this looks extremely funny.
+tap **sneak 10 times within 12 seconds**. holding it down doesn't count, you gotta actually tap it. yes, you will look like you're twerking at the mob. that's the price of humanity.
+
+(if you use toggle sneak, every other press counts, so it's 20 presses. or just switch to hold.)
 
 ops can also use `/morph <mob> [players]` and `/unmorph [players]`. everyone can use `/morphhelp` to see their controls.
 
@@ -109,7 +111,7 @@ cd 26.4        # or 1.21.11, 26.1, 26.2, 26.3
 
 the jar ends up in `<version>/build/libs/`.
 
-there's also a headless client test that boots the real game, right clicks a cow 5 times, taps jump 10 times, picks up a block as an enderman, shoots a skeleton bow, gets ignored by a zombie and spawns a wither:
+there's also a headless client test that boots the real game, right clicks a cow 5 times, taps sneak 10 times, picks up a block as an enderman, shoots a skeleton bow, gets ignored by a zombie and spawns a wither:
 
 ```
 xvfb-run -a ./gradlew runClientGameTest
@@ -129,4 +131,4 @@ it passes on all five versions. we checked. more than twice, because the wither 
 
 **can i morph into an armor stand?** no. it's not alive, no matter how much it judges you.
 
-**why is my jump key broken?** it's not. you tapped it 10 times and turned back into a human. this is a feature.
+**why did i turn back into a human?** you tapped sneak 10 times in 12 seconds. stop twerking if you want to stay a goat.

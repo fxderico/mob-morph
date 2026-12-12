@@ -3,7 +3,7 @@
   "id": "mobmorph",
   "version": "${version}",
   "name": "Mob Morph",
-  "description": "Right-click a mob 5 times in 5 seconds to become it. Tap jump 10 times in 10 seconds to turn back.",
+  "description": "Right-click a mob 5 times in 5 seconds to become it. Tap sneak 10 times in 12 seconds to turn back.",
   "authors": ["fxderico"],
   "license": "MIT",
   "environment": "*",

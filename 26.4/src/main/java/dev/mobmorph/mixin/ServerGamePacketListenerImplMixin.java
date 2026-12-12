@@ -12,18 +12,18 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Detects jump key presses (works while flying/swimming too) for the 10-taps unmorph. */
+/** Detects sneak key presses (works while flying/swimming/riding too) for the 10-taps unmorph. Holding counts once. */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerImplMixin {
 	@Shadow public ServerPlayer player;
 
 	@Inject(method = "handlePlayerInput", at = @At("TAIL"))
-	private void mobmorph$jump(ServerboundPlayerInputPacket packet, CallbackInfo ci) {
+	private void mobmorph$sneak(ServerboundPlayerInputPacket packet, CallbackInfo ci) {
 		MorphRuntime rt = Morphs.runtime(player);
-		boolean jump = packet.input().jump();
-		if (jump && !rt.lastJumpInput) {
-			MobMorph.onJumpPressed(player);
+		boolean sneak = packet.input().shift();
+		if (sneak && !rt.lastSneakInput) {
+			MobMorph.onSneakPressed(player);
 		}
-		rt.lastJumpInput = jump;
+		rt.lastSneakInput = sneak;
 	}
 }

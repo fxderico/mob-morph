@@ -44,8 +44,8 @@ public class MobMorph implements ModInitializer {
 
 	public static final int CLICKS_TO_MORPH = 5;
 	public static final long CLICK_WINDOW_TICKS = 5 * 20;
-	public static final int JUMPS_TO_UNMORPH = 10;
-	public static final long JUMP_WINDOW_TICKS = 10 * 20;
+	public static final int SNEAKS_TO_UNMORPH = 10;
+	public static final long SNEAK_WINDOW_TICKS = 12 * 20;
 
 	@Override
 	public void onInitialize() {
@@ -206,22 +206,22 @@ public class MobMorph implements ModInitializer {
 		player.displayClientMessage(Component.translatable("mobmorph.unmorph_hint").withStyle(ChatFormatting.DARK_GRAY), false);
 	}
 
-	/** Called from the input packet mixin each time the player presses jump. */
-	public static void onJumpPressed(ServerPlayer player) {
+	/** Called from the input packet mixin each time the player presses sneak. */
+	public static void onSneakPressed(ServerPlayer player) {
 		if (!Morphs.isMorphed(player)) {
 			return;
 		}
 		MorphRuntime rt = Morphs.runtime(player);
 		long now = player.level().getServer().getTickCount();
-		rt.jumpTimes.add(now);
-		rt.jumpTimes.removeIf(t -> now - t > JUMP_WINDOW_TICKS);
-		int count = rt.jumpTimes.size();
-		if (count >= JUMPS_TO_UNMORPH) {
-			rt.jumpTimes.clear();
+		rt.sneakTimes.add(now);
+		rt.sneakTimes.removeIf(t -> now - t > SNEAK_WINDOW_TICKS);
+		int count = rt.sneakTimes.size();
+		if (count >= SNEAKS_TO_UNMORPH) {
+			rt.sneakTimes.clear();
 			Morphs.unmorph(player);
 			player.displayClientMessage(Component.translatable("mobmorph.unmorphed").withStyle(ChatFormatting.YELLOW), true);
 		} else if (count >= 5) {
-			Morphs.notify(player, Component.translatable("mobmorph.unmorph_progress", count, JUMPS_TO_UNMORPH).withStyle(ChatFormatting.YELLOW));
+			Morphs.notify(player, Component.translatable("mobmorph.unmorph_progress", count, SNEAKS_TO_UNMORPH).withStyle(ChatFormatting.YELLOW));
 		}
 	}
 
