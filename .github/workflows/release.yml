@@ -39,7 +39,9 @@ jobs:
     needs: version
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: true
+      fail-fast: false
+      # one at a time: five parallel jobs got maven central to rate limit us (429)
+      max-parallel: 1
       matrix:
         mc: ["1.21.11", "26.1", "26.2", "26.3", "26.4"]
     steps:
@@ -53,7 +55,12 @@ jobs:
         working-directory: ${{ matrix.mc }}
         run: |
           chmod +x gradlew
-          ./gradlew build --no-daemon
+          for i in 1 2 3; do
+            ./gradlew build --no-daemon && exit 0
+            echo "build failed (attempt $i), retrying in $((i * 30))s"
+            sleep $((i * 30))
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: jar-${{ matrix.mc }}
