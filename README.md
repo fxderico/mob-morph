@@ -106,7 +106,7 @@ finally, a social life.
 
 ## releasing
 
-push a tag like `v1.0.1` and github actions builds all five jars and makes the release for you. robots doing the boring part, as god intended.
+put the new version in the `RELEASE` file (like `1.0.1`) and push to main, or push a tag like `v1.0.1`. github actions builds all five jars and makes the release for you. robots doing the boring part, as god intended.
 
 ## building it yourself
 
