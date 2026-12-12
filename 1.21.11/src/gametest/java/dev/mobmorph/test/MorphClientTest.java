@@ -11,6 +11,9 @@ import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import dev.mobmorph.ability.Kits;
 
 @SuppressWarnings("UnstableApiUsage")
 public class MorphClientTest implements FabricClientGameTest {
@@ -50,6 +53,7 @@ public class MorphClientTest implements FabricClientGameTest {
 			sp.getServer().runCommand("clear @a");
 
 			enderman(ctx, sp);
+			skeleton(ctx, sp);
 			disguise(ctx, sp);
 			wither(ctx, sp);
 		}
@@ -96,6 +100,38 @@ public class MorphClientTest implements FabricClientGameTest {
 		ctx.waitTicks(5);
 	}
 
+	/** Skeletons come with their own bow: endless arrows, never breaks, gone when you unmorph. */
+	private static void skeleton(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+		sp.getServer().runCommand("clear @a");
+		sp.getServer().runCommand("morph minecraft:skeleton @p");
+		sp.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 -10");
+		ctx.waitTicks(10);
+		String held = sp.getServer().computeOnServer(s -> {
+			ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+			ItemStack bow = p.getMainHandItem();
+			return bow.is(Items.BOW) && Kits.isKit(bow) && bow.getEnchantments().isEmpty() ? "ok" : "held=" + bow + " inv=" + p.getInventory().getNonEquipmentItems();
+		});
+		if (!held.equals("ok")) throw new AssertionError("Skeleton morph didn't get its bow: " + held);
+		for (int shot = 0; shot < 3; shot++) {
+			ctx.getInput().holdKey(o -> o.keyUse);
+			ctx.waitTicks(25);
+			ctx.getInput().releaseKey(o -> o.keyUse);
+			ctx.waitTicks(5);
+		}
+		String result = sp.getServer().computeOnServer(s -> {
+			ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+			int arrows = p.level().getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.AbstractArrow.class, p.getBoundingBox().inflate(80)).size();
+			return arrows + " " + p.getMainHandItem().getDamageValue();
+		});
+		if (!result.startsWith("3 ") && !result.startsWith("2 ") || !result.endsWith(" 0")) throw new AssertionError("Bow shots/damage wrong: " + result);
+		ctx.takeScreenshot("skeleton-with-bow");
+		sp.getServer().runCommand("unmorph @p");
+		ctx.waitTicks(5);
+		boolean gone = sp.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().getNonEquipmentItems().stream().noneMatch(Kits::isKit));
+		if (!gone) throw new AssertionError("Kit bow still in inventory after unmorph");
+		sp.getServer().runCommand("kill @e[type=arrow]");
+	}
+
 	/** A zombie leaves a zombie-player alone but goes for a normal player. */
 	private static void disguise(ClientGameTestContext ctx, TestSingleplayerContext sp) {
 		sp.getServer().runCommand("time set midnight");
@@ -125,6 +161,8 @@ public class MorphClientTest implements FabricClientGameTest {
 
 	/** Wither: spawn charge-up, second boss bar, right click fires skulls. */
 	private static void wither(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+		sp.getServer().runCommand("kill @e[type=item]");
+		sp.getServer().runCommand("clear @a");
 		sp.getServer().runCommand("gamemode creative @a");
 		sp.getServer().runCommand("tp @p 0 ~ 0 0 0");
 		sp.getServer().runCommand("morph minecraft:wither @p");

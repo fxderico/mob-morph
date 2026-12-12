@@ -136,6 +136,7 @@ public final class Morphs {
 		}
 
 		float healthFraction = player.getHealth() / player.getMaxHealth();
+		dev.mobmorph.ability.Kits.strip(player);
 		clearModifiers(player);
 		MorphTicker.setFrozen(player, false);
 		player.noPhysics = false;
@@ -153,6 +154,7 @@ public final class Morphs {
 		player.setHealth(Math.max(1.0F, healthFraction * player.getMaxHealth()));
 		player.setAttached(MORPH, data);
 		Abilities.get(data.type()).onMorph(player, shadow);
+		dev.mobmorph.ability.Kits.give(player, shadow);
 		player.refreshDimensions();
 		sync(player);
 		poof(player);
@@ -175,6 +177,7 @@ public final class Morphs {
 		MorphTicker.setFrozen(player, false);
 		holder.mobmorph$setMorph(null);
 		rt.resetForMorph();
+		dev.mobmorph.ability.Kits.strip(player);
 		player.removeAttached(MORPH);
 		restoreAbilities(player);
 		player.noPhysics = false;

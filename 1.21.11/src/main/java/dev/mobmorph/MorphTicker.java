@@ -91,6 +91,7 @@ public final class MorphTicker {
 		bossBar(player, s, rt);
 		try {
 			Abilities.get(s.getType()).tick(player, s);
+			if (player.tickCount % 20 == 0) dev.mobmorph.ability.Kits.refill(player, s);
 		} catch (Throwable t) {
 			MobMorph.LOGGER.error("Ability tick failed for {}", s.getType(), t);
 		}

@@ -104,14 +104,7 @@ final class Hostile {
 			.build());
 
 		register(EntityType.DROWNED, MobAbility.builder()
-			.help("Right click: throw your trident (if you hold one)")
-			.secondary((p, s, hit) -> {
-				if (!s.getMainHandItem().is(Items.TRIDENT) || !Kit.cd(p, "trident", 40)) return;
-				ThrownTrident trident = new ThrownTrident(p.level(), p, new ItemStack(Items.TRIDENT));
-				trident.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
-				Kit.shoot(p, trident, 1.6F, 2.0F);
-				Kit.sound(p, SoundEvents.DROWNED_SHOOT, 1.0F, 1.0F);
-			})
+			.help("You carry a trident that never breaks and comes back to you")
 			.onHit(Hostile::infectVillager)
 			.build());
 
@@ -190,8 +183,7 @@ final class Hostile {
 	private static void skeletons() {
 		for (EntityType<?> type : List.of(EntityType.SKELETON, EntityType.STRAY, EntityType.BOGGED, EntityType.PARCHED)) {
 			MobAbility.Builder b = MobAbility.builder()
-				.help("Right click: shoot an arrow")
-				.secondary(Hostile::skeletonShot);
+				.help("You have your bow: it never breaks and never runs out of arrows");
 			if (type == EntityType.SKELETON) {
 				b.help("Freeze in powder snow and you become a Stray");
 				b.tick(convertAfter("freezing", p -> p.isInPowderSnow && p.wasInPowderSnow, 140, EntityType.STRAY));
@@ -202,16 +194,6 @@ final class Hostile {
 			.help("Your hits give Wither")
 			.onHit((p, s, t) -> Kit.effect(t, MobEffects.WITHER, 200, 0, p))
 			.build());
-	}
-
-	private static void skeletonShot(ServerPlayer p, LivingEntity s, HitResult hit) {
-		if (!(s instanceof AbstractSkeleton skeleton) || !Kit.cd(p, "bow", 20)) return;
-		ItemStack bow = s.getMainHandItem().isEmpty() ? new ItemStack(Items.BOW) : s.getMainHandItem();
-		AbstractArrow arrow = ((AbstractSkeletonInvoker) skeleton).mobmorph$getArrow(new ItemStack(Items.ARROW), 1.0F, bow);
-		arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
-		Kit.shoot(p, arrow, 1.6F, 14 - p.level().getDifficulty().getId() * 4);
-		Kit.sound(p, SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (p.getRandom().nextFloat() * 0.4F + 0.8F));
-		p.swing(InteractionHand.MAIN_HAND, true);
 	}
 
 	// ------------------------------------------------------------------ creeper
@@ -553,20 +535,13 @@ final class Hostile {
 			.build());
 
 		register(EntityType.ILLUSIONER, MobAbility.builder()
-			.help("Right click: shoot an arrow  |  Sneak + right click: blind who you look at  |  Left click air: turn invisible")
+			.help("You have your bow (never breaks, endless arrows)  |  Sneak + right click: blind who you look at  |  Left click air: turn invisible")
 			.secondary((p, s, hit) -> {
-				if (p.isShiftKeyDown()) {
-					LivingEntity target = Kit.aimed(p, 32, false);
-					if (target == null || !Kit.cd(p, "blind", 180)) return;
-					castSpell(p, 5, SoundEvents.ILLUSIONER_PREPARE_BLINDNESS);
-					Kit.later(p, 20, () -> Kit.effect(target, MobEffects.BLINDNESS, 400, 0, p));
-					return;
-				}
-				if (!Kit.cd(p, "bow", 20)) return;
-				Arrow arrow = new Arrow(p.level(), p, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
-				arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
-				Kit.shoot(p, arrow, 1.6F, 2.0F);
-				Kit.sound(p, SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F);
+				if (!p.isShiftKeyDown()) return;
+				LivingEntity target = Kit.aimed(p, 32, false);
+				if (target == null || !Kit.cd(p, "blind", 180)) return;
+				castSpell(p, 5, SoundEvents.ILLUSIONER_PREPARE_BLINDNESS);
+				Kit.later(p, 20, () -> Kit.effect(target, MobEffects.BLINDNESS, 400, 0, p));
 			})
 			.primary(false, true, false, (p, s, hit) -> {
 				if (!Kit.cd(p, "mirror", 340)) return;
@@ -578,20 +553,10 @@ final class Hostile {
 			})
 			.build());
 
-		register(EntityType.PILLAGER, MobAbility.builder()
-			.help("Right click: fire your crossbow")
-			.secondary((p, s, hit) -> {
-				if (!Kit.cd(p, "crossbow", 30)) return;
-				Arrow arrow = new Arrow(p.level(), p, new ItemStack(Items.ARROW), new ItemStack(Items.CROSSBOW));
-				arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
-				arrow.setCritArrow(true);
-				Kit.shoot(p, arrow, 3.15F, 14 - p.level().getDifficulty().getId() * 4);
-				Kit.sound(p, SoundEvents.CROSSBOW_SHOOT, 1.0F, 1.0F);
-			})
-			.build());
+		register(EntityType.PILLAGER, MobAbility.builder().help("You have your crossbow: it never breaks and never runs out of arrows").build());
 
 		register(EntityType.VINDICATOR, MobAbility.builder()
-			.help("Left click a wooden door: smash it down")
+			.help("You have your axe  |  Left click a wooden door: smash it down")
 			.primary(true, false, false, (p, s, hit) -> {
 				BlockPos pos = Kit.blockPos(hit);
 				if (pos == null) return;

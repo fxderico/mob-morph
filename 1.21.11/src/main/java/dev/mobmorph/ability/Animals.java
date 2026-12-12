@@ -541,7 +541,7 @@ final class Animals {
 			.build());
 
 		register(EntityType.SNOW_GOLEM, MobAbility.builder()
-			.help("Right click: throw snowballs  |  You leave snow behind you  |  Warm places and water melt you")
+			.help("Right click: throw snowballs (you also carry endless snowballs)  |  You leave snow behind you  |  Warm places and water melt you")
 			.secondary((p, s, hit) -> {
 				if (!Kit.cd(p, "snow", 5)) return;
 				Kit.shoot(p, new Snowball(p.level(), p, new ItemStack(Items.SNOWBALL)), 1.6F, 12.0F);
