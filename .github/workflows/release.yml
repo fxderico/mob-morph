@@ -83,7 +83,7 @@ jobs:
           name: mob morph ${{ needs.version.outputs.tag }}
           files: jars/*.jar
           body: |
-            grab the jar that matches your minecraft version. needs fabric loader and fabric api.
+            grab the jar that matches your minecraft version. only needs fabric loader: fabric api is built in, and if you already have it installed the two won't conflict.
 
             | minecraft | jar |
             | --- | --- |

@@ -4,21 +4,38 @@
   "version": "${version}",
   "name": "Mob Morph",
   "description": "Right-click a mob 5 times in 5 seconds to become it. Tap sneak 10 times in 12 seconds to turn back.",
-  "authors": ["fxderico"],
+  "authors": [
+    "fxderico"
+  ],
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.mobmorph.MobMorph"],
-    "client": ["dev.mobmorph.client.MobMorphClient"]
+    "main": [
+      "dev.mobmorph.MobMorph"
+    ],
+    "client": [
+      "dev.mobmorph.client.MobMorphClient"
+    ]
   },
   "mixins": [
     "mobmorph.mixins.json",
-    { "config": "mobmorph.client.mixins.json", "environment": "client" }
+    {
+      "config": "mobmorph.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "depends": {
     "fabricloader": ">=0.17.0",
     "minecraft": ">=26.2 <26.3",
     "java": ">=25",
-    "fabric-api": "*"
+    "fabric-api-base": "*",
+    "fabric-command-api-v2": "*",
+    "fabric-data-attachment-api-v1": "*",
+    "fabric-entity-events-v1": "*",
+    "fabric-events-interaction-v0": "*",
+    "fabric-lifecycle-events-v1": "*",
+    "fabric-networking-api-v1": "*",
+    "fabric-object-builder-api-v1": "*",
+    "fabric-registry-sync-v0": "*"
   }
 }

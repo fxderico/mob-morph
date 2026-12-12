@@ -2,9 +2,17 @@
 
 a fabric mod that lets you become any mob in minecraft. not "wear a mob skin". actually become it. the hitbox, the health, the speed, the weaknesses, the attacks, the whole personality. identity crisis included at no extra cost.
 
+## see it in action
+
+this is the headless test from below, recorded straight off a virtual screen on 26.4. nobody is playing. the robot right clicks a cow 5 times, becomes a cow, taps sneak 10 times, turns back, becomes an enderman and steals a dirt block, becomes a skeleton and fires the bow that never breaks, becomes a zombie that other zombies ignore, then becomes the wither and starts firing skulls. 39 seconds of pure character development.
+
+![mob morph headless test](media/headless-test.gif)
+
+[full quality mp4](media/headless-test.mp4)
+
 ## download
 
-grab the jars from the [releases page](https://github.com/fxderico/mob-morph/releases/latest). pick the one with your minecraft version in the name, drop it in your `mods` folder next to fabric api, done. if you pick the wrong one the game will tell you, loudly.
+grab the jars from the [releases page](https://github.com/fxderico/mob-morph/releases/latest). pick the one with your minecraft version in the name, drop it in your `mods` folder, done. fabric api comes built in, so that's literally it. if you pick the wrong one the game will tell you, loudly.
 
 ## versions
 
@@ -18,7 +26,9 @@ grab the jars from the [releases page](https://github.com/fxderico/mob-morph/rel
 
 each version is its own folder with its own jar. grab the one that matches your game. mojang renamed half the codebase between 26.1 and 26.4 so no, one jar can't do all of them. we tried being lazy. it didn't work.
 
-needs fabric loader and fabric api. works in singleplayer and on servers (install it on the server and on every client). realms can't run mods, so no, you can't be a creeper on realms. take it up with mojang.
+needs fabric loader. that's it. fabric api is bundled inside the jar (only the bits the mod uses, so it stays under 1 mb). already have fabric api installed? cool, keep it. the loader sees both copies, keeps the newest one and quietly ignores the other. no crash, no "duplicate mod" screen, no drama.
+
+works in singleplayer and on servers (install it on the server and on every client). realms can't run mods, so no, you can't be a creeper on realms. take it up with mojang.
 
 ## how to morph
 
@@ -119,7 +129,7 @@ cd 26.4        # or 1.21.11, 26.1, 26.2, 26.3
 
 the jar ends up in `<version>/build/libs/`.
 
-there's also a headless client test that boots the real game, right clicks a cow 5 times, taps sneak 10 times, picks up a block as an enderman, shoots a skeleton bow, gets ignored by a zombie and spawns a wither:
+there's also a headless client test (the one in the video up top) that boots the real game, right clicks a cow 5 times, taps sneak 10 times, picks up a block as an enderman, shoots a skeleton bow, gets ignored by a zombie and spawns a wither:
 
 ```
 xvfb-run -a ./gradlew runClientGameTest
