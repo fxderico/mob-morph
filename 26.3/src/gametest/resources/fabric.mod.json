@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "mobmorph-gametest",
+  "version": "1.0.0",
+  "name": "Mob Morph Client Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": ["dev.mobmorph.test.MorphClientTest"]
+  },
+  "depends": { "mobmorph": "*" }
+}

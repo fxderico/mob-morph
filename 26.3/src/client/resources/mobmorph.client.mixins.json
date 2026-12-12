@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "dev.mobmorph.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "EntityRenderDispatcherMixin",
+    "ItemInHandRendererMixin",
+    "LevelExtractorMixin",
+    "LivingEntitySwingAccessor",
+    "MinecraftMixin",
+    "SwingStateAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

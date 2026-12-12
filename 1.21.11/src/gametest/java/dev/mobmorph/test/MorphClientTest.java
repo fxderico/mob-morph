@@ -166,18 +166,27 @@ public class MorphClientTest implements FabricClientGameTest {
 		sp.getServer().runCommand("gamemode creative @a");
 		sp.getServer().runCommand("tp @p 0 ~ 0 0 0");
 		sp.getServer().runCommand("morph minecraft:wither @p");
-		ctx.waitTicks(240);
+		ctx.waitTicks(20);
+		// Wait for the spawn charge-up to finish on the server (it can lag behind the client).
+		for (int i = 0; i < 600; i++) {
+			boolean charging = sp.getServer().computeOnServer(s -> Morphs.runtime(s.getPlayerList().getPlayers().getFirst()).getInt("spawning") > 0);
+			if (!charging) break;
+			ctx.waitTick();
+		}
 		check(ctx, sp, EntityType.WITHER, "after /morph wither");
 		boolean bar = sp.getServer().computeOnServer(s -> Morphs.runtime(s.getPlayerList().getPlayers().getFirst()).bossBar != null);
 		if (!bar) throw new AssertionError("Wither morph has no boss bar");
-		sp.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ ~ 10");
+		sp.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ ~ -30");
 		ctx.waitTicks(5);
 		ctx.getInput().pressKey(o -> o.keyUse);
-		ctx.waitTicks(2);
-		int skulls = sp.getServer().computeOnServer(s -> {
-			ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
-			return p.level().getEntitiesOfClass(WitherSkull.class, p.getBoundingBox().inflate(30)).size();
-		});
+		int skulls = 0;
+		for (int i = 0; i < 20 && skulls == 0; i++) {
+			ctx.waitTick();
+			skulls = sp.getServer().computeOnServer(s -> {
+				ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+				return p.level().getEntitiesOfClass(WitherSkull.class, p.getBoundingBox().inflate(30)).size();
+			});
+		}
 		if (skulls == 0) throw new AssertionError("Wither right click fired no skull");
 		ctx.getInput().pressKey(o -> o.keyTogglePerspective);
 		ctx.waitTicks(10);

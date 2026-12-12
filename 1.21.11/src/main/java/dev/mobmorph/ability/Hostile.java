@@ -318,10 +318,14 @@ final class Hostile {
 	}
 
 	static boolean randomTeleport(ServerPlayer p, double range) {
-		double x = p.getX() + (p.getRandom().nextDouble() - 0.5) * range * 2;
-		double y = p.getY() + (p.getRandom().nextInt((int) range * 2) - range);
-		double z = p.getZ() + (p.getRandom().nextDouble() - 0.5) * range * 2;
-		return teleport(p, x, y, z);
+		// Like a real enderman: keep rolling spots until one is safe to land on.
+		for (int i = 0; i < 16; i++) {
+			double x = p.getX() + (p.getRandom().nextDouble() - 0.5) * range * 2;
+			double y = p.getY() + (p.getRandom().nextInt((int) range * 2) - range);
+			double z = p.getZ() + (p.getRandom().nextDouble() - 0.5) * range * 2;
+			if (teleport(p, x, y, z)) return true;
+		}
+		return false;
 	}
 
 	static boolean teleport(ServerPlayer p, double x, double y, double z) {

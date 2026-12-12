@@ -7,7 +7,12 @@ a fabric mod that lets you become any mob in minecraft. not "wear a mob skin". a
 | minecraft | status |
 | --- | --- |
 | 1.21.11 | done, tested |
-| 26.1, 26.2, 26.3, 26.4 | coming, each gets its own jar |
+| 26.1 | done, tested |
+| 26.2 | done, tested |
+| 26.3 | done, tested |
+| 26.4 | done, tested |
+
+each version is its own folder with its own jar. grab the one that matches your game. mojang renamed half the codebase between 26.1 and 26.4 so no, one jar can't do all of them. we tried being lazy. it didn't work.
 
 needs fabric loader and fabric api. works in singleplayer and on servers (install it on the server and on every client). realms can't run mods, so no, you can't be a creeper on realms. take it up with mojang.
 
@@ -95,14 +100,14 @@ finally, a social life.
 
 ## building it yourself
 
-needs jdk 25 (gradle and loom want it, the mod itself targets java 21).
+needs jdk 25. the 1.21.11 jar targets java 21, the 26.x jars need java 25 (so does the game).
 
 ```
-cd 1.21.11
+cd 26.4        # or 1.21.11, 26.1, 26.2, 26.3
 ./gradlew build
 ```
 
-the jar ends up in `1.21.11/build/libs/`.
+the jar ends up in `<version>/build/libs/`.
 
 there's also a headless client test that boots the real game, right clicks a cow 5 times, taps jump 10 times, picks up a block as an enderman, shoots a skeleton bow, gets ignored by a zombie and spawns a wither:
 
@@ -110,7 +115,13 @@ there's also a headless client test that boots the real game, right clicks a cow
 xvfb-run -a ./gradlew runClientGameTest
 ```
 
-it passes. we checked. twice.
+on 26.3 and 26.4 the new renderer wants an srgb window that xvfb's glx can't give it, so tell sdl to use egl instead:
+
+```
+SDL_VIDEO_FORCE_EGL=1 xvfb-run -a ./gradlew runClientGameTest
+```
+
+it passes on all five versions. we checked. more than twice, because the wither kept being dramatic.
 
 ## faq
 

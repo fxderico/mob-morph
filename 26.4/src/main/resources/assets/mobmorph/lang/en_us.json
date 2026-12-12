@@ -1,0 +1,10 @@
+{
+  "mobmorph.progress": "Morphing into %s: %s/%s",
+  "mobmorph.boss_denied": "Only operators can morph into %s.",
+  "mobmorph.morphed": "You morphed into: %s",
+  "mobmorph.unmorph_hint": "Tap jump 10 times within 10 seconds to turn back. /morphhelp shows your controls.",
+  "mobmorph.unmorphed": "You are yourself again.",
+  "mobmorph.unmorph_progress": "Turning back: %s/%s",
+  "mobmorph.not_living": "That isn't a mob you can morph into.",
+  "mobmorph.help_general": "Right-click a mob 5 times in 5 seconds to morph (sneak for villagers and rideable mobs). Abilities use an EMPTY main hand: left click = primary, right click = secondary. Tap jump 10x in 10s to unmorph."
+}

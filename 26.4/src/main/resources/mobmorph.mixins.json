@@ -1,0 +1,35 @@
+{
+  "required": true,
+  "package": "dev.mobmorph.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "AbstractSkeletonInvoker",
+    "AvatarMixin",
+    "AvoidEntityGoalMixin",
+    "EnderManAccessor",
+    "EntityInvoker",
+    "EntityMixin",
+    "EntityPredicateMixin",
+    "GuardianInvoker",
+    "KitAmmoMixin",
+    "KitDropMixin",
+    "KitItemStackMixin",
+    "KitPlayerMixin",
+    "LivingEntityInvoker",
+    "LivingEntityMixin",
+    "MobAccessor",
+    "MobInvoker",
+    "NearestAttackableTargetGoalAccessor",
+    "NearestAttackableTargetGoalMixin",
+    "PlayerMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ShulkerInvoker",
+    "SpellcasterAccessor",
+    "TargetingConditionsMixin",
+    "VillagerHostilesSensorMixin",
+    "WalkAnimationStateAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
