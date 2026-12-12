@@ -198,12 +198,9 @@ public class MobMorph implements ModInitializer {
 	}
 
 	private static void announce(ServerPlayer player, EntityType<?> type) {
+		// Only the player who morphed sees this (system message to them alone), plus the server console.
 		player.displayClientMessage(Component.translatable("mobmorph.morphed", type.getDescription()).withStyle(ChatFormatting.GREEN), false);
-		String help = Abilities.get(type).help;
-		if (!help.isEmpty()) {
-			player.displayClientMessage(Component.literal(help).withStyle(ChatFormatting.GRAY), false);
-		}
-		player.displayClientMessage(Component.translatable("mobmorph.unmorph_hint").withStyle(ChatFormatting.DARK_GRAY), false);
+		LOGGER.info("{} morphed into {}", player.getName().getString(), type.getDescription().getString());
 	}
 
 	/** Called from the input packet mixin each time the player presses sneak. */
