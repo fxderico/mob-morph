@@ -2,6 +2,7 @@ package dev.mobmorph.ability;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 import net.minecraft.world.entity.EntityType;
 
 public final class Abilities {
@@ -17,6 +18,18 @@ public final class Abilities {
 		REGISTRY.put(type, ability);
 	}
 
+	/** Adds behaviour to a mob that may already have some. */
+	static void extend(EntityType<?> type, Consumer<MobAbility.Builder> more) {
+		REGISTRY.put(type, get(type).with(more));
+	}
+
+	public static boolean isMount(EntityType<?> type) {
+		return Animals.isMount(type);
+	}
+
 	public static void bootstrap() {
+		Hostile.init();
+		Animals.init();
+		Bosses.init();
 	}
 }

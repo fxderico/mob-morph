@@ -137,6 +137,8 @@ public final class Morphs {
 
 		float healthFraction = player.getHealth() / player.getMaxHealth();
 		clearModifiers(player);
+		MorphTicker.setFrozen(player, false);
+		player.noPhysics = false;
 		holder.mobmorph$setMorph(data);
 		holder.mobmorph$runtime().resetForMorph();
 		LivingEntity shadow = holder.mobmorph$getShadow();
@@ -170,6 +172,7 @@ public final class Morphs {
 		}
 		float healthFraction = player.getHealth() / player.getMaxHealth();
 		clearModifiers(player);
+		MorphTicker.setFrozen(player, false);
 		holder.mobmorph$setMorph(null);
 		rt.resetForMorph();
 		player.removeAttached(MORPH);
@@ -199,6 +202,45 @@ public final class Morphs {
 		holder.mobmorph$setMorphKeepShadow(data);
 		player.setAttached(MORPH, data);
 		sync(player);
+	}
+
+	/** Edits the morph's saved data (flags like sheared/charged/stung), reloads the shadow and pushes to clients. */
+	public static void updateTag(ServerPlayer player, java.util.function.Consumer<CompoundTag> edit) {
+		MorphData data = get(player);
+		LivingEntity shadow = shadow(player);
+		if (data == null || shadow == null) return;
+		CompoundTag tag = capture(shadow).tag();
+		edit.accept(tag);
+		MorphData next = new MorphData(data.type(), tag);
+		((MorphHolder) player).mobmorph$setMorphKeepShadow(next);
+		try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(MobMorph.LOGGER)) {
+			shadow.load(TagValueInput.create(reporter, player.registryAccess(), tag));
+		}
+		shadow.setNoGravity(true);
+		player.setAttached(MORPH, next);
+		player.refreshDimensions();
+		sync(player);
+	}
+
+	/** Plays a one-shot animation (vanilla entity event id) on this player's mob for everyone who can see it. */
+	public static void animate(ServerPlayer player, int event) {
+		animate(player, event, 0);
+	}
+
+	public static final int ANIM_CREEPY = -1, ANIM_BEAM_TARGET = -2, ANIM_POSE = -3, ANIM_SPELL = -4, ANIM_STANDING = -5,
+		ANIM_PEEK = -6, ANIM_DRINKING = -7, ANIM_GLOW_FOR_SELF = -8, ANIM_GHAST_CHARGE = -9;
+
+	/** Forces the player's mob into a pose for a while (breeze shooting, warden roaring, frog tongue...). */
+	public static void pose(ServerPlayer player, net.minecraft.world.entity.Pose pose, int ticks) {
+		animate(player, ANIM_POSE, pose.ordinal() | (ticks << 8));
+	}
+
+	public static void animate(ServerPlayer player, int event, int arg) {
+		MorphNet.Anim payload = new MorphNet.Anim(player.getId(), (byte) event, arg);
+		if (ServerPlayNetworking.canSend(player, MorphNet.Anim.TYPE)) ServerPlayNetworking.send(player, payload);
+		for (ServerPlayer other : PlayerLookup.tracking(player)) {
+			if (other != player && ServerPlayNetworking.canSend(other, MorphNet.Anim.TYPE)) ServerPlayNetworking.send(other, payload);
+		}
 	}
 
 	private static void poof(ServerPlayer player) {

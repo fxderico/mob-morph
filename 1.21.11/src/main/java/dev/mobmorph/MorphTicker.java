@@ -79,6 +79,10 @@ public final class MorphTicker {
 		MorphRuntime rt = Morphs.runtime(player);
 		ServerLevel level = player.level();
 
+		rt.runScheduled(level.getServer().getTickCount());
+		if (Morphs.shadow(player) != s) {
+			return; // a scheduled action changed or ended the morph
+		}
 		ambientSound(player, s, rt);
 		if (!player.isCreative() && !player.isSpectator()) {
 			sunBurn(player, s, level);

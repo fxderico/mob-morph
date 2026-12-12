@@ -4,7 +4,13 @@ import dev.mobmorph.Morphs;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
+import net.minecraft.world.phys.Vec3;
 
 @SuppressWarnings("UnstableApiUsage")
 public class MorphClientTest implements FabricClientGameTest {
@@ -39,7 +45,108 @@ public class MorphClientTest implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			check(ctx, sp, null, "after 10 jump taps");
 			ctx.takeScreenshot("unmorphed");
+			sp.getServer().runCommand("kill @e[type=cow]");
+			sp.getServer().runCommand("kill @e[type=item]");
+			sp.getServer().runCommand("clear @a");
+
+			enderman(ctx, sp);
+			disguise(ctx, sp);
+			wither(ctx, sp);
 		}
+	}
+
+	/** Left click picks a block up, right click teleports. */
+	private static void enderman(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+		sp.getServer().runCommand("morph minecraft:enderman @p");
+		sp.getServer().runCommand("tp @p 0 ~ 0 0 0");
+		ctx.waitTicks(5);
+		BlockPos target = sp.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().blockPosition().offset(0, 0, 2));
+		sp.getServer().runCommand("setblock " + target.getX() + " " + target.getY() + " " + target.getZ() + " minecraft:dirt");
+		sp.getServer().runCommand("execute as @p at @s anchored eyes facing " + (target.getX() + 0.5) + " " + (target.getY() + 0.5) + " " + (target.getZ() + 0.5) + " run tp @s ~ ~ ~ ~ ~");
+		ctx.waitTicks(10);
+		check(ctx, sp, EntityType.ENDERMAN, "after /morph enderman");
+		ctx.getInput().pressKey(o -> o.keyAttack);
+		ctx.waitTicks(10);
+		String state = sp.getServer().computeOnServer(s -> {
+			ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+			boolean gone = p.level().getBlockState(target).isAir();
+			var carried = Morphs.shadow(p) instanceof EnderMan e ? e.getCarriedBlock() : null;
+			var hit = dev.mobmorph.Hits.look(p, p.blockInteractionRange());
+			return gone + " " + carried + " server-hit=" + hit.getType() + "@" + hit.getLocation() + " block=" + p.level().getBlockState(target) + " at " + target + " player=" + p.position() + " eye=" + p.getEyeY();
+		});
+		String clientHit = ctx.computeOnClient(mc -> mc.hitResult == null ? "none" : mc.hitResult.getType() + "@" + mc.hitResult.getLocation() + " hand=" + mc.player.getMainHandItem());
+		if (!state.startsWith("true") || state.contains(" null ")) throw new AssertionError("Enderman didn't pick up the block: " + state + " client-hit=" + clientHit);
+		ctx.getInput().pressKey(o -> o.keyTogglePerspective);
+		ctx.waitTicks(10);
+		ctx.takeScreenshot("enderman-holding-block");
+		ctx.getInput().pressKey(o -> o.keyTogglePerspective);
+		ctx.getInput().pressKey(o -> o.keyTogglePerspective);
+		Vec3 before = sp.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position());
+		boolean moved = false;
+		for (int i = 0; i < 5 && !moved; i++) {
+			sp.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ ~ -60");
+			ctx.waitTicks(15);
+			ctx.getInput().pressKey(o -> o.keyUse);
+			ctx.waitTicks(15);
+			Vec3 after = sp.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position());
+			moved = after.distanceTo(before) > 1.5;
+		}
+		if (!moved) throw new AssertionError("Enderman right click didn't teleport");
+		sp.getServer().runCommand("unmorph @p");
+		ctx.waitTicks(5);
+	}
+
+	/** A zombie leaves a zombie-player alone but goes for a normal player. */
+	private static void disguise(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+		sp.getServer().runCommand("time set midnight");
+		sp.getServer().runCommand("difficulty normal");
+		sp.getServer().runCommand("tp @p 0 ~ 0 0 0");
+		sp.getServer().runCommand("morph minecraft:zombie @p");
+		ctx.waitTicks(5);
+		sp.getServer().runCommand("execute at @p run summon zombie ~ ~ ~6 {PersistenceRequired:1b}");
+		ctx.waitTicks(60);
+		boolean targeted = sp.getServer().computeOnServer(s -> {
+			ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+			return p.level().getEntitiesOfClass(Zombie.class, p.getBoundingBox().inflate(20)).stream().anyMatch(z -> z.getTarget() == p);
+		});
+		if (targeted) throw new AssertionError("Zombie attacked a zombie-morphed player");
+		sp.getServer().runCommand("unmorph @p");
+		ctx.waitTicks(60);
+		boolean targetedNow = sp.getServer().computeOnServer(s -> {
+			ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+			return p.level().getEntitiesOfClass(Zombie.class, p.getBoundingBox().inflate(20)).stream().anyMatch(z -> z.getTarget() == p);
+		});
+		if (!targetedNow) throw new AssertionError("Zombie didn't go for the player after unmorphing");
+		sp.getServer().runCommand("kill @e[type=zombie]");
+		sp.getServer().runCommand("time set noon");
+		sp.getServer().runCommand("difficulty peaceful");
+		ctx.waitTicks(5);
+	}
+
+	/** Wither: spawn charge-up, second boss bar, right click fires skulls. */
+	private static void wither(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+		sp.getServer().runCommand("gamemode creative @a");
+		sp.getServer().runCommand("tp @p 0 ~ 0 0 0");
+		sp.getServer().runCommand("morph minecraft:wither @p");
+		ctx.waitTicks(240);
+		check(ctx, sp, EntityType.WITHER, "after /morph wither");
+		boolean bar = sp.getServer().computeOnServer(s -> Morphs.runtime(s.getPlayerList().getPlayers().getFirst()).bossBar != null);
+		if (!bar) throw new AssertionError("Wither morph has no boss bar");
+		sp.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ ~ 10");
+		ctx.waitTicks(5);
+		ctx.getInput().pressKey(o -> o.keyUse);
+		ctx.waitTicks(2);
+		int skulls = sp.getServer().computeOnServer(s -> {
+			ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+			return p.level().getEntitiesOfClass(WitherSkull.class, p.getBoundingBox().inflate(30)).size();
+		});
+		if (skulls == 0) throw new AssertionError("Wither right click fired no skull");
+		ctx.getInput().pressKey(o -> o.keyTogglePerspective);
+		ctx.waitTicks(10);
+		ctx.takeScreenshot("wither-morph");
+		sp.getServer().runCommand("unmorph @p");
+		ctx.waitTicks(5);
+		check(ctx, sp, null, "after /unmorph");
 	}
 
 	static void tapJump(ClientGameTestContext ctx) {

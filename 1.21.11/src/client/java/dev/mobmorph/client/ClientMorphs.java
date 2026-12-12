@@ -62,6 +62,46 @@ public final class ClientMorphs {
 		player.refreshDimensions();
 	}
 
+	public static void receiveAnim(MorphNet.Anim payload) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level != null && mc.level.getEntity(payload.entityId()) instanceof Player p) {
+			LivingEntity s = Morphs.shadow(p);
+			if (s != null) {
+				try {
+					if (payload.event() >= 0) s.handleEntityEvent(payload.event());
+					else special(p, s, payload.event(), payload.arg());
+				} catch (Throwable ignored) {
+				}
+			}
+		}
+	}
+
+	/** Forced pose per player entity id: pose + game time it expires. */
+	private static final Int2ObjectOpenHashMap<long[]> POSES = new Int2ObjectOpenHashMap<>();
+
+	private static void special(Player p, LivingEntity s, int code, int arg) {
+		Minecraft mc = Minecraft.getInstance();
+		switch (code) {
+			case Morphs.ANIM_CREEPY -> s.getEntityData().set(dev.mobmorph.mixin.EnderManAccessor.mobmorph$creepy(), arg != 0);
+			case Morphs.ANIM_BEAM_TARGET -> ((dev.mobmorph.mixin.GuardianInvoker) s).mobmorph$setActiveAttackTarget(arg);
+			case Morphs.ANIM_POSE -> POSES.put(p.getId(), new long[]{arg & 0xFF, mc.level.getGameTime() + (arg >>> 8)});
+			case Morphs.ANIM_SPELL -> s.getEntityData().set(dev.mobmorph.mixin.SpellcasterAccessor.mobmorph$spell(), (byte) arg);
+			case Morphs.ANIM_STANDING -> { if (s instanceof net.minecraft.world.entity.animal.polarbear.PolarBear b) b.setStanding(arg != 0); }
+			case Morphs.ANIM_PEEK -> ((dev.mobmorph.mixin.ShulkerInvoker) s).mobmorph$setRawPeekAmount(arg);
+			case Morphs.ANIM_DRINKING -> { if (s instanceof net.minecraft.world.entity.monster.Witch w) w.setUsingItem(arg != 0); }
+			case Morphs.ANIM_GLOW_FOR_SELF -> VIBRATING.put(arg, mc.level.getGameTime() + 100);
+			case Morphs.ANIM_GHAST_CHARGE -> { if (s instanceof net.minecraft.world.entity.monster.Ghast g) g.setCharging(arg != 0); }
+			default -> {}
+		}
+	}
+
+	private static Pose forcedPose(Player p) {
+		long[] f = POSES.get(p.getId());
+		Minecraft mc = Minecraft.getInstance();
+		if (f == null || mc.level == null || f[1] < mc.level.getGameTime()) return null;
+		return Pose.values()[(int) f[0]];
+	}
+
 	public static void receiveVibrations(MorphNet.Vibrations payload) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
@@ -77,6 +117,7 @@ public final class ClientMorphs {
 	public static void clear() {
 		PENDING.clear();
 		VIBRATING.clear();
+		POSES.clear();
 	}
 
 	/** Advances each morph's stand-in mob so its own animations (wings, tails, particles...) run. */
@@ -121,7 +162,8 @@ public final class ClientMorphs {
 		s.attackAnim = p.attackAnim;
 		s.oAttackAnim = p.oAttackAnim;
 		s.tickCount = p.tickCount;
-		s.setPose(p.getPose() == Pose.SLEEPING ? Pose.SLEEPING : p.getPose() == Pose.DYING ? Pose.DYING : Pose.STANDING);
+		Pose forced = forcedPose(p);
+		s.setPose(forced != null ? forced : p.getPose() == Pose.SLEEPING ? Pose.SLEEPING : p.getPose() == Pose.DYING ? Pose.DYING : Pose.STANDING);
 		WalkAnimationStateAccessor from = (WalkAnimationStateAccessor) p.walkAnimation;
 		WalkAnimationStateAccessor to = (WalkAnimationStateAccessor) s.walkAnimation;
 		to.mobmorph$setSpeedOld(from.mobmorph$getSpeedOld());

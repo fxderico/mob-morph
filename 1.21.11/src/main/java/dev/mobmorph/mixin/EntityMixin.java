@@ -22,6 +22,17 @@ public abstract class EntityMixin {
 		return (Object) this instanceof Player p ? Morphs.shadow(p) : null;
 	}
 
+	/** Vanilla refuses to let anything ride a player; morphed mounts (horses, pigs, striders...) are rideable. */
+	@ModifyExpressionValue(method = "startRiding(Lnet/minecraft/world/entity/Entity;ZZ)Z", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/world/entity/EntityType;canSerialize()Z"))
+	private boolean mobmorph$rideMorph(boolean original, Entity vehicle) {
+		if (!original && vehicle instanceof Player p) {
+			var data = Morphs.get(p);
+			return data != null && dev.mobmorph.ability.Abilities.isMount(data.type());
+		}
+		return original;
+	}
+
 	@Inject(method = "fireImmune", at = @At("HEAD"), cancellable = true)
 	private void mobmorph$fire(CallbackInfoReturnable<Boolean> cir) {
 		LivingEntity s = mobmorph$shadow();

@@ -12,6 +12,7 @@ public class MobMorphClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		ClientPlayNetworking.registerGlobalReceiver(MorphNet.Sync.TYPE, (payload, ctx) -> ClientMorphs.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(MorphNet.Vibrations.TYPE, (payload, ctx) -> ClientMorphs.receiveVibrations(payload));
+		ClientPlayNetworking.registerGlobalReceiver(MorphNet.Anim.TYPE, (payload, ctx) -> ClientMorphs.receiveAnim(payload));
 		ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> ClientMorphs.onEntityLoad(entity));
 		ClientTickEvents.END_WORLD_TICK.register(ClientMorphs::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientMorphs.clear());

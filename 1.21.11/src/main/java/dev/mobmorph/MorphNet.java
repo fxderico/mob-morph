@@ -40,6 +40,25 @@ public final class MorphNet {
 		}
 	}
 
+	/**
+	 * Server -> client: animate a morphed player's mob. Non-negative events are vanilla entity events;
+	 * negative ones are mod codes (see {@link Morphs} ANIM_* constants) carrying {@code arg}.
+	 */
+	public record Anim(int entityId, byte event, int arg) implements CustomPacketPayload {
+		public static final Type<Anim> TYPE = new Type<>(Identifier.fromNamespaceAndPath(MobMorph.MOD_ID, "anim"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Anim> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Anim::entityId,
+			ByteBufCodecs.BYTE, Anim::event,
+			ByteBufCodecs.VAR_INT, Anim::arg,
+			Anim::new
+		);
+
+		@Override
+		public Type<Anim> type() {
+			return TYPE;
+		}
+	}
+
 	/** Server -> client: entities the warden-morphed player can "feel" through vibrations (rendered glowing for them only). */
 	public record Vibrations(int[] entityIds) implements CustomPacketPayload {
 		public static final Type<Vibrations> TYPE = new Type<>(Identifier.fromNamespaceAndPath(MobMorph.MOD_ID, "vibrations"));
@@ -60,6 +79,7 @@ public final class MorphNet {
 	public static void register() {
 		PayloadTypeRegistry.playS2C().register(Sync.TYPE, Sync.CODEC);
 		PayloadTypeRegistry.playS2C().register(Vibrations.TYPE, Vibrations.CODEC);
+		PayloadTypeRegistry.playS2C().register(Anim.TYPE, Anim.CODEC);
 		PayloadTypeRegistry.playC2S().register(Ability.TYPE, Ability.CODEC);
 	}
 }

@@ -22,6 +22,25 @@ public final class MorphRuntime {
 
 	public @Nullable ServerBossEvent bossBar;
 
+	/** Actions to run at a later server tick (charge-ups, fuses, delayed hits). Dropped when the morph changes. */
+	public final java.util.List<Scheduled> scheduled = new java.util.ArrayList<>();
+
+	public record Scheduled(long at, Runnable action) {}
+
+	public void schedule(long now, int delay, Runnable action) {
+		scheduled.add(new Scheduled(now + delay, action));
+	}
+
+	public void runScheduled(long now) {
+		if (scheduled.isEmpty()) return;
+		java.util.List<Scheduled> due = new java.util.ArrayList<>();
+		scheduled.removeIf(s -> {
+			if (s.at() <= now) { due.add(s); return true; }
+			return false;
+		});
+		for (Scheduled s : due) s.action().run();
+	}
+
 	public boolean ready(String key, long now) {
 		Long until = cooldowns.get(key);
 		return until == null || now >= until;
@@ -48,6 +67,7 @@ public final class MorphRuntime {
 	public void resetForMorph() {
 		cooldowns.clear();
 		ints.clear();
+		scheduled.clear();
 		jumpTimes.clear();
 	}
 }

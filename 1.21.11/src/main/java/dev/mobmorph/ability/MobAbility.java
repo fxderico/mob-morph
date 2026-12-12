@@ -102,6 +102,26 @@ public final class MobAbility {
 		return false;
 	}
 
+	/** A copy of this ability with more behaviour added. */
+	public MobAbility with(java.util.function.Consumer<Builder> more) {
+		Builder b = new Builder();
+		b.primaryBlock = primaryBlock;
+		b.primaryAir = primaryAir;
+		b.primaryEntity = primaryEntity;
+		b.primary = primary;
+		b.secondary = secondary;
+		if (!help.isEmpty()) b.help.add(help);
+		b.ticks.addAll(ticks);
+		b.morphs.addAll(morphs);
+		b.unmorphs.addAll(unmorphs);
+		b.hits.addAll(hits);
+		b.damages.addAll(damages);
+		b.deaths.addAll(deaths);
+		b.interacts.addAll(interacts);
+		more.accept(b);
+		return b.build();
+	}
+
 	public static Builder builder() {
 		return new Builder();
 	}

@@ -1,7 +1,7 @@
 {
   "mobmorph.progress": "Morphing into %s: %s/%s",
   "mobmorph.boss_denied": "Only operators can morph into %s.",
-  "mobmorph.morphed": "You are now a %s!",
+  "mobmorph.morphed": "You morphed into: %s",
   "mobmorph.unmorph_hint": "Tap jump 10 times within 10 seconds to turn back. /morphhelp shows your controls.",
   "mobmorph.unmorphed": "You are yourself again.",
   "mobmorph.unmorph_progress": "Turning back: %s/%s",
