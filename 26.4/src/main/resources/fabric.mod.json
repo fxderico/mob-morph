@@ -38,5 +38,6 @@
     "fabric-object-builder-api-v1": "*",
     "fabric-registry-sync-v0": "*",
     "fabric-transitive-access-wideners-v1": "*"
-  }
+  },
+  "icon": "assets/mobmorph/icon.png"
 }
